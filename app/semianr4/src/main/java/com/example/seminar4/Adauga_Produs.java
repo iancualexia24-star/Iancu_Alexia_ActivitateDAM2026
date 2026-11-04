@@ -23,6 +23,8 @@ public class Adauga_Produs extends AppCompatActivity {
     private RatingBar ratingBar;
     private SwitchCompat livrareSwitch;
 
+    private Magazin magazinDeModificat;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -41,11 +43,41 @@ public class Adauga_Produs extends AppCompatActivity {
                 R.array.tipuri_magazin,
                 android.R.layout.simple_spinner_item
         );
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
         tipSpinner.setAdapter(adapter);
+
+        magazinDeModificat = getIntent().getParcelableExtra("magazin");
+
+        if (magazinDeModificat != null) {
+            numeET.setText(magazinDeModificat.nume);
+            adresaET.setText(magazinDeModificat.adresa);
+            deschisCB.setChecked(magazinDeModificat.deschis);
+
+            if (getString(R.string.cat_books).equals(
+                    magazinDeModificat.categorie)) {
+                categorieRG.check(R.id.rbCarti);
+            } else {
+                categorieRG.check(R.id.rbAlimentar);
+            }
+
+            for (int i = 0; i < tipSpinner.getCount(); i++) {
+                if (tipSpinner.getItemAtPosition(i).toString()
+                        .equals(magazinDeModificat.tip)) {
+                    tipSpinner.setSelection(i);
+                    break;
+                }
+            }
+
+            ratingBar.setRating(magazinDeModificat.rating);
+            livrareSwitch.setChecked(magazinDeModificat.livrare);
+
+        }
     }
 
     public void culegeDate(View view) {
+
         String nume = numeET.getText().toString().trim();
         String adresa = adresaET.getText().toString().trim();
 
@@ -59,29 +91,25 @@ public class Adauga_Produs extends AppCompatActivity {
             return;
         }
 
-        Magazin magazin = new Magazin();
+        Magazin magazin = magazinDeModificat != null
+                ? magazinDeModificat
+                : new Magazin();
+
         magazin.nume = nume;
         magazin.adresa = adresa;
         magazin.deschis = deschisCB.isChecked();
-        magazin.categorie = categorieRG.getCheckedRadioButtonId() == R.id.rbCarti
-                ? getString(R.string.cat_books)
-                : getString(R.string.cat_food);
+        magazin.categorie =
+                categorieRG.getCheckedRadioButtonId() == R.id.rbCarti
+                        ? getString(R.string.cat_books)
+                        : getString(R.string.cat_food);
         magazin.tip = tipSpinner.getSelectedItem().toString();
         magazin.rating = ratingBar.getRating();
         magazin.livrare = livrareSwitch.isChecked();
 
-        Bundle date = new Bundle();
-        date.putString("nume", magazin.nume);
-        date.putString("adresa", magazin.adresa);
-        date.putBoolean("deschis", magazin.deschis);
-        date.putString("categorie", magazin.categorie);
-        date.putString("tip", magazin.tip);
-        date.putFloat("rating", magazin.rating);
-        date.putBoolean("livrare", magazin.livrare);
-
         Intent rezultat = new Intent();
-        rezultat.putExtras(date);
+        rezultat.putExtra("magazin", magazin);
         setResult(RESULT_OK, rezultat);
+
         finish();
     }
 }

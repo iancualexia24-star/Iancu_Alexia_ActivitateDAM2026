@@ -29,43 +29,36 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(
-                        getApplicationContext(),
+                        MainActivity.this,
                         Adauga_Produs.class
                 );
-
                 startActivityForResult(intent, CERERE_MAGAZIN);
             }
         });
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data)
-    {
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-        if (requestCode == CERERE_MAGAZIN && resultCode == RESULT_OK && data != null && data.getExtras() != null)
-        {
-            Bundle date = data.getExtras();
+        if (requestCode == CERERE_MAGAZIN
+                && resultCode == RESULT_OK
+                && data != null) {
 
-            Magazin magazin = new Magazin();
-            magazin.nume = date.getString("nume", "");
-            magazin.adresa = date.getString("adresa", "");
-            magazin.deschis = date.getBoolean("deschis");
-            magazin.categorie = date.getString("categorie", "");
-            magazin.tip = date.getString("tip", "");
-            magazin.rating = date.getFloat("rating");
-            magazin.livrare = date.getBoolean("livrare");
-            magazine.add(magazin);
-            rezultatTV.setText(magazin.toString());
+            Magazin magazin = data.getParcelableExtra("magazin");
+
+            if (magazin != null) {
+                magazine.add(magazin);
+                rezultatTV.setText(magazin.toString());
+            }
         }
     }
 
     public void deschideLista(View view) {
         Intent intent = new Intent(
-                getApplicationContext(),
+                MainActivity.this,
                 ListaMagazine.class
         );
-
         startActivity(intent);
     }
 }
