@@ -30,6 +30,7 @@ public class ImaginiMagazine extends AppCompatActivity {
     private List<Bitmap> imagini = new ArrayList<>();
     private List<ImaginiDomeniu> lista = new ArrayList<>();
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
