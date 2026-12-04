@@ -2,6 +2,8 @@ package com.example.seminar4;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ListView;
@@ -11,6 +13,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.room.Room;
+
+import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 public class ListaMagazine extends AppCompatActivity {
 
@@ -18,6 +25,10 @@ public class ListaMagazine extends AppCompatActivity {
 
     private MagazinAdapter adapter;
     private int pozitieSelectata = AdapterView.INVALID_POSITION;
+
+    private BazaDateMagazine bazaDate;
+    private Executor executor = Executors.newSingleThreadExecutor();
+    private Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,7 +58,25 @@ public class ListaMagazine extends AppCompatActivity {
         adapter = new MagazinAdapter(this, MainActivity.magazine);
         lv.setAdapter(adapter);
 
-        // Atingerea unui magazin deschide formularul de editare.
+        bazaDate = Room.databaseBuilder(getApplicationContext(), BazaDateMagazine.class, "magazine.db")
+                .build();
+
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                List<Magazin> dinBaza = bazaDate.magazinDAO().getToateMagazinele();
+
+                handler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        MainActivity.magazine.clear();
+                        MainActivity.magazine.addAll(dinBaza);
+                        adapter.notifyDataSetChanged();
+                    }
+                });
+            }
+        });
+
         lv.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view,

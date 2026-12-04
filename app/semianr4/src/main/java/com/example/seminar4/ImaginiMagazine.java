@@ -16,7 +16,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -61,9 +60,11 @@ public class ImaginiMagazine extends AppCompatActivity {
                     try {
                         URL url = new URL(link);
                         con = (HttpURLConnection) url.openConnection();
+                        con.setConnectTimeout(5000);
+                        con.setReadTimeout(5000);
                         InputStream is = con.getInputStream();
                         imagini.add(BitmapFactory.decodeStream(is));
-                    } catch (IOException e) {
+                    } catch (Exception e) {
                         e.printStackTrace();
                         imagini.add(null);
                     } finally {

@@ -3,7 +3,15 @@ package com.example.seminar4;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
+
+@Entity(tableName = "magazine")
 public class Magazin implements Parcelable {
+    @PrimaryKey(autoGenerate = true)
+    public long id;
+
     public String nume;
     public String adresa;
     public boolean deschis;
@@ -15,7 +23,9 @@ public class Magazin implements Parcelable {
     public Magazin() {
     }
 
+    @Ignore
     private Magazin(Parcel in) {
+        id = in.readLong();
         nume = in.readString();
         adresa = in.readString();
         deschis = in.readByte() != 0;
@@ -23,7 +33,6 @@ public class Magazin implements Parcelable {
         tip = in.readString();
         rating = in.readFloat();
         livrare = in.readByte() != 0;
-
     }
 
     public static final Creator<Magazin> CREATOR = new Creator<Magazin>() {
@@ -45,6 +54,7 @@ public class Magazin implements Parcelable {
 
     @Override
     public void writeToParcel(Parcel dest, int flags) {
+        dest.writeLong(id);
         dest.writeString(nume);
         dest.writeString(adresa);
         dest.writeByte((byte) (deschis ? 1 : 0));
@@ -55,6 +65,7 @@ public class Magazin implements Parcelable {
     }
 
     public void copiazaDate(Magazin sursa) {
+        id = sursa.id;
         nume = sursa.nume;
         adresa = sursa.adresa;
         deschis = sursa.deschis;

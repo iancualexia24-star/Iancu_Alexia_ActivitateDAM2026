@@ -2,6 +2,8 @@ package com.example.seminar4;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
@@ -12,6 +14,10 @@ import android.widget.Spinner;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
+import androidx.room.Room;
+
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 public class Adauga_Produs extends AppCompatActivity {
 
@@ -25,10 +31,17 @@ public class Adauga_Produs extends AppCompatActivity {
 
     private Magazin magazinDeModificat;
 
+    private BazaDateMagazine bazaDate;
+    private Executor executor = Executors.newSingleThreadExecutor();
+    private Handler handler = new Handler(Looper.getMainLooper());
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_adauga_produs);
+
+        bazaDate = Room.databaseBuilder(getApplicationContext(), BazaDateMagazine.class, "magazine.db")
+                .build();
 
         numeET = findViewById(R.id.nume_ET);
         adresaET = findViewById(R.id.adresa_ET);
@@ -72,7 +85,6 @@ public class Adauga_Produs extends AppCompatActivity {
 
             ratingBar.setRating(magazinDeModificat.rating);
             livrareSwitch.setChecked(magazinDeModificat.livrare);
-
         }
     }
 
@@ -106,10 +118,31 @@ public class Adauga_Produs extends AppCompatActivity {
         magazin.rating = ratingBar.getRating();
         magazin.livrare = livrareSwitch.isChecked();
 
+        if (magazinDeModificat != null) {
+            trimiteRezultat(magazin);
+            return;
+        }
+
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                long idGenerat = bazaDate.magazinDAO().adaugaMagazin(magazin);
+                magazin.id = idGenerat;
+
+                handler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        trimiteRezultat(magazin);
+                    }
+                });
+            }
+        });
+    }
+
+    private void trimiteRezultat(Magazin magazin) {
         Intent rezultat = new Intent();
         rezultat.putExtra("magazin", magazin);
         setResult(RESULT_OK, rezultat);
-
         finish();
     }
 }
