@@ -1,3 +1,4 @@
+
 package com.example.seminar4;
 
 import android.content.Intent;
@@ -40,8 +41,11 @@ public class Adauga_Produs extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_adauga_produs);
 
-        bazaDate = Room.databaseBuilder(getApplicationContext(), BazaDateMagazine.class, "magazine.db")
-                .build();
+        bazaDate = Room.databaseBuilder(
+                getApplicationContext(),
+                BazaDateMagazine.class,
+                "magazine.db"
+        ).build();
 
         numeET = findViewById(R.id.nume_ET);
         adresaET = findViewById(R.id.adresa_ET);
@@ -56,9 +60,11 @@ public class Adauga_Produs extends AppCompatActivity {
                 R.array.tipuri_magazin,
                 android.R.layout.simple_spinner_item
         );
+
         adapter.setDropDownViewResource(
                 android.R.layout.simple_spinner_dropdown_item
         );
+
         tipSpinner.setAdapter(adapter);
 
         magazinDeModificat = getIntent().getParcelableExtra("magazin");
@@ -110,24 +116,31 @@ public class Adauga_Produs extends AppCompatActivity {
         magazin.nume = nume;
         magazin.adresa = adresa;
         magazin.deschis = deschisCB.isChecked();
+
         magazin.categorie =
                 categorieRG.getCheckedRadioButtonId() == R.id.rbCarti
                         ? getString(R.string.cat_books)
                         : getString(R.string.cat_food);
+
         magazin.tip = tipSpinner.getSelectedItem().toString();
         magazin.rating = ratingBar.getRating();
         magazin.livrare = livrareSwitch.isChecked();
 
-        if (magazinDeModificat != null) {
-            trimiteRezultat(magazin);
-            return;
-        }
-
         executor.execute(new Runnable() {
             @Override
             public void run() {
-                long idGenerat = bazaDate.magazinDAO().adaugaMagazin(magazin);
-                magazin.id = idGenerat;
+
+                if (magazinDeModificat != null) {
+
+                    bazaDate.magazinDAO().modificaMagazin(magazin);
+
+                } else {
+
+                    long idGenerat = bazaDate.magazinDAO()
+                            .adaugaMagazin(magazin);
+
+                    magazin.id = idGenerat;
+                }
 
                 handler.post(new Runnable() {
                     @Override
